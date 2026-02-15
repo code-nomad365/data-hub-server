@@ -470,9 +470,11 @@
                 li.style.animationDelay = `${index * 0.03}s`;
 
                 const viewUrl = `/files/${encodeURIComponent(file.name)}`;
+                const shareUrl = file.shortUrl || `${location.origin}${viewUrl}`;
                 const sizeText = formatFileSize(file.size);
                 const dateText = formatDate(file.mtime);
                 const { svg, accentColor } = getFileIcon(file.name);
+                const escapedName = file.name.replace(/'/g, "\\'");
 
                 li.innerHTML = `
                     <div class="card-header">
@@ -483,15 +485,15 @@
                         <div class="list-actions">
                             <a href="${viewUrl}" class="list-action-btn open" target="_blank">開啟</a>
                             <a href="${viewUrl}" class="list-action-btn download" download="${file.name}">下載</a>
-                            <button class="list-action-btn copy" onclick="handleCopyClick('${location.origin}${viewUrl}', this)">複製</button>
-                            <button class="list-action-btn delete" onclick="openDeleteModal('${file.name.replace(/'/g, "\\'")}')">刪除</button>
+                            <button class="list-action-btn copy" onclick="handleCopyClick('${shareUrl}', this)">${file.shortUrl ? '短網址' : '複製'}</button>
+                            <button class="list-action-btn delete" onclick="openDeleteModal('${escapedName}')">刪除</button>
                         </div>
                     </div>
                     <div class="button-group">
                         <a href="${viewUrl}" class="btn btn-primary" target="_blank">${icons.link} 開啟檔案</a>
                         <a href="${viewUrl}" class="btn btn-download" download="${file.name}">${icons.download} 下載</a>
-                        <button class="btn btn-secondary" onclick="handleCopyClick('${location.origin}${viewUrl}', this)">${icons.copy} 複製連結</button>
-                        <button class="btn btn-danger" onclick="openDeleteModal('${file.name.replace(/'/g, "\\'")}')">${icons.trash} 刪除</button>
+                        <button class="btn btn-secondary" onclick="handleCopyClick('${shareUrl}', this)">${icons.copy} ${file.shortUrl ? '複製短網址' : '複製連結'}</button>
+                        <button class="btn btn-danger" onclick="openDeleteModal('${escapedName}')">${icons.trash} 刪除</button>
                     </div>
                 `;
                 grid.appendChild(li);
