@@ -8,6 +8,7 @@ const PORT = process.env.PORT || 8080;
 const PASSWORD = process.env.PASSWORD || 'datahub2026';
 const API_KEY = process.env.API_KEY || 'changeme';
 const BASE_URL = process.env.BASE_URL || 'https://data-hub.zeabur.app';
+const BITLY_TOKEN = process.env.BITLY_TOKEN || '';
 const DATA_DIR = '/data';
 const URL_MAP_FILE = path.join(DATA_DIR, '.urlmap.json');
 
@@ -26,15 +27,32 @@ function saveUrlMap(map) {
   fs.writeFileSync(URL_MAP_FILE, JSON.stringify(map, null, 2), 'utf-8');
 }
 
-// 呼叫 TinyURL API
-function createTinyUrl(longUrl) {
+// 呼叫 Bitly API
+function createShortUrl(longUrl) {
   return new Promise((resolve, reject) => {
-    const url = `https://tinyurl.com/api-create.php?url=${encodeURIComponent(longUrl)}`;
-    https.get(url, (res) => {
+    const postData = JSON.stringify({ long_url: longUrl });
+    const req = https.request({
+      hostname: 'api-ssl.bitly.com',
+      path: '/v4/shorten',
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${BITLY_TOKEN}`,
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(postData)
+      }
+    }, (res) => {
       let data = '';
       res.on('data', chunk => data += chunk);
-      res.on('end', () => resolve(data.trim()));
-    }).on('error', reject);
+      res.on('end', () => {
+        try {
+          const json = JSON.parse(data);
+          resolve(json.link || null);
+        } catch { resolve(null); }
+      });
+    });
+    req.on('error', reject);
+    req.write(postData);
+    req.end();
   });
 }
 
@@ -45,8 +63,8 @@ async function ensureShortUrl(filename) {
 
   const longUrl = `${BASE_URL}/files/${encodeURIComponent(filename)}`;
   try {
-    const shortUrl = await createTinyUrl(longUrl);
-    if (shortUrl.startsWith('http')) {
+    const shortUrl = await createShortUrl(longUrl);
+    if (shortUrl && shortUrl.startsWith('http')) {
       map[filename] = shortUrl;
       saveUrlMap(map);
       return shortUrl;
