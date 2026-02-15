@@ -1,0 +1,12 @@
+{
+  "name": "data-hub-server",
+  "version": "3.0.0",
+  "description": "檔案資源中心 - Zeabur 全包版",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}
