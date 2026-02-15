@@ -99,6 +99,14 @@
         }
         .toolbar-btn:hover { border-color: var(--color-2); background: #f0faf8; }
         .toolbar-btn.active { border-color: var(--color-2); background: var(--color-2); color: white; }
+        .upload-btn {
+            padding: 8px 16px; border: none; border-radius: 8px;
+            background: linear-gradient(135deg, var(--color-4), var(--color-5));
+            color: white; font-size: 14px; font-weight: 600; cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .upload-btn:hover { transform: scale(1.03); box-shadow: 0 4px 12px rgba(231,111,81,0.4); }
 
         .stats-bar {
             background: white; border-radius: 16px; padding: 24px; margin-bottom: 40px;
@@ -285,6 +293,7 @@
                 <div class="spacer"></div>
                 <button class="toolbar-btn active" id="viewCardBtn" onclick="setViewMode('card')" title="卡片模式">卡片</button>
                 <button class="toolbar-btn" id="viewListBtn" onclick="setViewMode('list')" title="列表模式">列表</button>
+                <a class="upload-btn" href="https://n8n-tpe.zeabur.app/form/html-to-github-form" target="_blank">上傳 HTML</a>
             </div>
 
             <div class="stats-bar" id="statsBar" style="display: none;">
